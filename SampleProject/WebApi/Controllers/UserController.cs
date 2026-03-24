@@ -28,6 +28,12 @@ namespace WebApi.Controllers
         [HttpPost]
         public HttpResponseMessage CreateUser(Guid userId, [FromBody] UserModel model)
         {
+            // prevent re-creating a user with an already existing ID
+            var existingUser = _getUserService.GetUser(userId);
+             if (existingUser != null)
+                {
+                    return AlreadyExists();
+                }
             var user = _createUserService.Create(userId, model.Name, model.Email, model.Type, model.AnnualSalary, model.Tags);
             return Found(new UserData(user));
         }
@@ -89,7 +95,11 @@ namespace WebApi.Controllers
         [HttpGet]
         public HttpResponseMessage GetUsersByTag(string tag)
         {
-            throw new NotImplementedException();
+            var users = _getUserService.GetUsers()
+        .Where(u => u.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase))
+        .Select(u => new UserData(u))
+        .ToList(); // Postman request "Get Users By Tag" always returned 500 error fix
+    return Found(users);  
         }
     }
 }

@@ -14,6 +14,11 @@ namespace BusinessEntities
             private set => _id = value;
         }
 
+        public void SetId(Guid id)
+        {
+            _id = id;
+        }
+
         public bool EqualsById(IdObject other)
         {
             return other != null && Id.Equals(other.Id);
